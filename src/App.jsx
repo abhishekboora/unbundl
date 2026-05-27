@@ -175,7 +175,86 @@ function Header() {
   )
 }
 
-function HeroSection() {
+function HeroSection({ preselectedScanMode = 'home' }) {
+  const [formValues, setFormValues] = useState({
+    teethCondition: 'yes',
+    scanMode: preselectedScanMode,
+    fullName: '',
+    mobile: '',
+    consent: false,
+  })
+  const [formErrors, setFormErrors] = useState({})
+  const [submitMessage, setSubmitMessage] = useState('')
+  const scanModeLabel = formValues.scanMode === 'clinic' ? 'Clinic' : 'Home'
+
+  useEffect(() => {
+    setFormValues((prev) => ({
+      ...prev,
+      scanMode: preselectedScanMode,
+    }))
+  }, [preselectedScanMode])
+
+  const validateForm = (values) => {
+    const nextErrors = {}
+    const cleanName = values.fullName.trim()
+    const phoneDigits = values.mobile.replace(/\D/g, '')
+
+    if (cleanName.length < 2) {
+      nextErrors.fullName = 'Please enter your full name.'
+    }
+
+    if (phoneDigits.length !== 10) {
+      nextErrors.mobile = 'Please enter a valid 10-digit mobile number.'
+    }
+
+    if (!values.consent) {
+      nextErrors.consent = 'Please provide consent to continue.'
+    }
+
+    return nextErrors
+  }
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target
+    setFormValues((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+    setSubmitMessage('')
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const nextErrors = validateForm(formValues)
+
+    setFormErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      setSubmitMessage('Please fix the highlighted fields and try again.')
+      return
+    }
+
+    const submissionPayload = {
+      scanMode: formValues.scanMode,
+      teethCondition: formValues.teethCondition,
+      fullName: formValues.fullName.trim(),
+      mobile: formValues.mobile.replace(/\D/g, ''),
+      consent: formValues.consent,
+      submittedAt: new Date().toISOString(),
+    }
+
+    console.info('Hero lead form submitted:', submissionPayload)
+
+    setSubmitMessage(`Thank you! ${scanModeLabel} scan request received. Our team will contact you shortly.`)
+    setFormValues({
+      teethCondition: 'yes',
+      scanMode: preselectedScanMode,
+      fullName: '',
+      mobile: '',
+      consent: false,
+    })
+  }
+
   return (
     <section className="hero-section container">
       <div className="hero-top">
@@ -191,27 +270,70 @@ function HeroSection() {
           </div>
         </div>
       </div>
-      <form className="hero-form">
+      <form className="hero-form" id="hero-lead-form" noValidate onSubmit={handleSubmit}>
         <h2>Do you have Teeth Gaps or Crooked Teeth?</h2>
+        <p className="hero-form-mode">Selected scan option: {scanModeLabel}</p>
         <div className="choice-row" aria-label="Condition selection">
           <label className="choice-option">
-            <input type="radio" name="teethCondition" defaultChecked />
+            <input
+              type="radio"
+              name="teethCondition"
+              value="yes"
+              checked={formValues.teethCondition === 'yes'}
+              onChange={handleChange}
+            />
             <span>Yes</span>
           </label>
           <label className="choice-option">
-            <input type="radio" name="teethCondition" />
+            <input
+              type="radio"
+              name="teethCondition"
+              value="no"
+              checked={formValues.teethCondition === 'no'}
+              onChange={handleChange}
+            />
             <span>No</span>
           </label>
         </div>
         <div className="field-row">
-          <input type="text" placeholder="Full Name*" aria-label="Name" />
-          <input type="tel" placeholder="+91 Mobile number*" aria-label="Mobile number" />
-          <button type="button">Book a Free Scan</button>
+          <div className="field-control">
+            <input
+              type="text"
+              name="fullName"
+              value={formValues.fullName}
+              onChange={handleChange}
+              placeholder="Full Name*"
+              aria-label="Name"
+              aria-invalid={Boolean(formErrors.fullName)}
+            />
+            {formErrors.fullName ? <span className="form-error">{formErrors.fullName}</span> : null}
+          </div>
+          <div className="field-control">
+            <input
+              type="tel"
+              name="mobile"
+              value={formValues.mobile}
+              onChange={handleChange}
+              placeholder="+91 Mobile number*"
+              aria-label="Mobile number"
+              aria-invalid={Boolean(formErrors.mobile)}
+            />
+            {formErrors.mobile ? <span className="form-error">{formErrors.mobile}</span> : null}
+          </div>
+          <button type="submit">Book a Free Scan</button>
         </div>
         <label className="consent-row">
-          <input type="checkbox" />
+          <input
+            type="checkbox"
+            name="consent"
+            checked={formValues.consent}
+            onChange={handleChange}
+            aria-invalid={Boolean(formErrors.consent)}
+          />
           <span>I hereby consent to receive calls / messages from Whistle and its partners.</span>
         </label>
+        {formErrors.consent ? <span className="form-error consent-error">{formErrors.consent}</span> : null}
+        {submitMessage ? <p className="hero-form-feedback">{submitMessage}</p> : null}
       </form>
     </section>
   )
@@ -559,7 +681,7 @@ function FaqSection() {
   )
 }
 
-function Footer() {
+function Footer({ activeScanMode = 'home', onCtaClick }) {
   return (
     <>
       <footer className="site-footer">
@@ -611,8 +733,20 @@ function Footer() {
       </footer>
       <div className="sticky-cta">
         <p className="sticky-cta-label">Ready for your perfect smile?</p>
-        <button type="button" className="primary">Book scan at Home</button>
-        <button type="button">Book scan at Clinic</button>
+        <button
+          type="button"
+          className={`primary ${activeScanMode === 'home' ? 'active' : ''}`}
+          onClick={() => onCtaClick('home')}
+        >
+          Book scan at Home
+        </button>
+        <button
+          type="button"
+          className={activeScanMode === 'clinic' ? 'active' : ''}
+          onClick={() => onCtaClick('clinic')}
+        >
+          Book scan at Clinic
+        </button>
       </div>
     </>
   )
@@ -622,6 +756,16 @@ function App() {
   const [products, setProducts] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [preferredScanMode, setPreferredScanMode] = useState('home')
+
+  const handleCtaClick = (scanMode) => {
+    setPreferredScanMode(scanMode)
+
+    const leadForm = document.getElementById('hero-lead-form')
+    if (leadForm) {
+      leadForm.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -671,7 +815,7 @@ function App() {
   return (
     <div className="page-shell">
       <Header />
-      <HeroSection />
+      <HeroSection preselectedScanMode={preferredScanMode} />
       <PromoBanner />
       <TrustSection products={products} isLoading={isLoading} errorMessage={errorMessage} />
       <ResultsSection products={products} isLoading={isLoading} errorMessage={errorMessage} />
@@ -686,7 +830,7 @@ function App() {
         <span>{products.length || 0}+ live cases surfaced from the API feed</span>
         <span>{reviewedCount || 0}+ review slots represented in dynamic content</span>
       </section>
-      <Footer />
+      <Footer activeScanMode={preferredScanMode} onCtaClick={handleCtaClick} />
     </div>
   )
 }
