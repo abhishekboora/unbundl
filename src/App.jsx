@@ -3,6 +3,8 @@ import facebookIcon from './asests/104498_facebook_icon.svg'
 import xIcon from './asests/11053970_x_logo_twitter_new_brand_icon 1.svg'
 import instagramIcon from './asests/1161953_instagram_icon.svg'
 import callIcon from './asests/Frame 2609386.svg'
+import footerPhoneIcon from './asests/phone-call-01.svg'
+import footerMailIcon from './asests/mail-01.svg'
 import logoImage from './asests/image 1.png'
 import heroPersonImage from './asests/AI-Expand-Pranav (9) 2.png'
 import whistleDifferenceImage from './asests/Frame 51 2.png'
@@ -34,22 +36,22 @@ const treatmentSteps = [
   {
     number: '1',
     title: 'Scan',
-    text: 'Book a scan and consultation at the nearest clinic to assess your smile.',
+    text: 'We use an AI-powered scanner to take a detailed 3D image of your teeth.',
   },
   {
     number: '2',
     title: 'Plan',
-    text: 'Doctors review suitability and prepare a treatment direction with you.',
+    text: 'Our Orthodontists design your customized smile enhancement plan using highly advanced software.',
   },
   {
     number: '3',
     title: 'Fabricate',
-    text: 'Custom aligners are prepared for your plan and handoff schedule.',
+    text: 'We manufacture your custom aligners leveraging 3D printing & laser technology.',
   },
   {
     number: '4',
     title: 'Wear',
-    text: 'You continue with guided check-ins until treatment goals are reached.',
+    text: 'Your Whistle Aligners and expert Clove Dental Orthodontists monitor your progress across the journey.',
   },
 ]
 
@@ -242,6 +244,7 @@ function PromoBanner() {
 
 function TrustSection({ products, isLoading, errorMessage }) {
   const spotlightProduct = products[0]
+  const spotlightImage = spotlightProduct?.thumbnail || 'https://picsum.photos/seed/whistle-aligner-pack/260/220'
 
   return (
     <section className="soft-section">
@@ -249,8 +252,12 @@ function TrustSection({ products, isLoading, errorMessage }) {
         <div className="section-intro">
           <h2>Dream smiles achieved secretly</h2>
           <p>
-            Transparent trays, guided check-ins, and doctor-backed treatment give the page the same calm,
-            clinical tone shown in the desktop design.
+            Experience the superior quality of our Whistle Aligners crafted with 3-layer PU material. With
+            450+ clinics nationwide, enjoy comfortable treatment by expert orthodontists at House of Clove
+          </p>
+          <p>
+            The pricing is different for every case. Cases with higher complexity requiring more aligners and
+            additional time and effort from our dentists.
           </p>
         </div>
         <article className="product-spotlight">
@@ -258,21 +265,28 @@ function TrustSection({ products, isLoading, errorMessage }) {
             <div className="card-status">Loading featured aligner plan...</div>
           ) : errorMessage ? (
             <div className="card-status error">{errorMessage}</div>
-          ) : spotlightProduct ? (
+          ) : (
             <>
-              <div>
-                <p className="mini-label">Whistle Aligners</p>
-                <h3>{spotlightProduct.title}</h3>
-                <strong>₹ {Math.round(spotlightProduct.price * 850)}</strong>
+              <div className="spotlight-head">
+                <h3>Whistle Aligners</h3>
+                <img src={spotlightImage} alt="Whistle aligner case" />
               </div>
-              <img src={spotlightProduct.thumbnail} alt={spotlightProduct.title} />
-              <ul>
-                <li>Rated {spotlightProduct.rating.toFixed(1)} / 5</li>
-                <li>{spotlightProduct.stock} review slots left</li>
-              </ul>
-              <a href="#faq">Learn more</a>
+              <div className="spotlight-pricing">
+                <span className="old-price">₹84,000</span>
+                <p>
+                  starting at <strong>₹47,999</strong>
+                </p>
+                <small>inc. of all taxes</small>
+              </div>
+              <div className="spotlight-foot">
+                <ul>
+                  <li>Offer valid for a limited time</li>
+                  <li>Easy financing options</li>
+                </ul>
+                <a href="#faq">Learn more →</a>
+              </div>
             </>
-          ) : null}
+          )}
         </article>
       </div>
     </section>
@@ -414,30 +428,39 @@ function ComparisonSection() {
           <span className="comparison-other-head">Other Brands</span>
         </div>
         {comparisonRows.map((row) => (
-          <div className="comparison-row comparison-grid" key={row.feature}>
-            <span className="comparison-feature-cell">
-              <span>{row.feature}</span>
-              <span className="feature-chevron">⌄</span>
-            </span>
-            <span className="comparison-center-cell">
-              {row.type === 'icon' ? (
-                <span className={`status-pill ${row.whistleOk ? 'yes' : 'no'}`}>
-                  {row.whistleOk ? '✓' : '✕'}
-                </span>
-              ) : (
-                <span className="comparison-text-value">{row.whistleText}</span>
-              )}
-            </span>
-            <span className="comparison-right-cell">
-              {row.type === 'icon' ? (
-                <span className={`status-pill ${row.otherOk ? 'yes' : 'no'}`}>
-                  {row.otherOk ? '✓' : '✕'}
-                </span>
-              ) : (
-                <span className="comparison-text-value">{row.otherText}</span>
-              )}
-            </span>
-          </div>
+          <React.Fragment key={row.feature}>
+            <div className="comparison-row comparison-grid">
+              <span className="comparison-feature-cell">
+                <span>{row.feature}</span>
+                <span className="feature-chevron">{row.feature === 'Clear-cut Pricing' ? '⌃' : '⌄'}</span>
+              </span>
+              <span className="comparison-center-cell">
+                {row.type === 'icon' ? (
+                  <span className={`status-pill ${row.whistleOk ? 'yes' : 'no'}`}>
+                    {row.whistleOk ? '✓' : '✕'}
+                  </span>
+                ) : (
+                  <span className="comparison-text-value">{row.whistleText}</span>
+                )}
+              </span>
+              <span className="comparison-right-cell">
+                {row.type === 'icon' ? (
+                  <span className={`status-pill ${row.otherOk ? 'yes' : 'no'}`}>
+                    {row.otherOk ? '✓' : '✕'}
+                  </span>
+                ) : (
+                  <span className="comparison-text-value">{row.otherText}</span>
+                )}
+              </span>
+            </div>
+            {row.feature === 'Clear-cut Pricing' ? (
+              <div className="comparison-note">
+                Whistle Aligners has transparent pricing and does not include any hidden costs. All expenses,
+                including consultations and scans, are incorporated into a single fee, offering patients a
+                hassle-free and clear financial experience.
+              </div>
+            ) : null}
+          </React.Fragment>
         ))}
       </div>
     </section>
@@ -450,6 +473,12 @@ function StepsSection() {
       <div className="container steps-card">
         <div className="steps-copy">
           <h2>Get your perfect smile in four simple steps</h2>
+          <div className="steps-visual">
+            <img src="https://picsum.photos/seed/whistle-treatment/760/860" alt="Dental treatment" />
+            <span className="steps-play" aria-hidden="true">
+              <span />
+            </span>
+          </div>
           <div className="steps-grid">
             {treatmentSteps.map((step) => (
               <article className="step-item" key={step.number}>
@@ -461,9 +490,6 @@ function StepsSection() {
               </article>
             ))}
           </div>
-        </div>
-        <div className="steps-visual">
-          <img src="https://picsum.photos/seed/whistle-treatment/760/860" alt="Dental treatment" />
         </div>
       </div>
     </section>
@@ -538,7 +564,7 @@ function Footer() {
     <>
       <footer className="site-footer">
         <div className="container footer-grid">
-          <div>
+          <div className="footer-col footer-links-col">
             <h3>Quick Links</h3>
             <a href="#">Home</a>
             <a href="#">Book a Free Scan</a>
@@ -547,12 +573,22 @@ function Footer() {
             <a href="#">Aligners vs Braces</a>
             <a href="#faq">FAQs</a>
           </div>
-          <div>
-            <h3>Get in touch now!</h3>
-            <a href="tel:01169328350">011-6932-8350</a>
-            <a href="mailto:support@whistle.in">support@whistle.in</a>
+          <div className="footer-col footer-contact-col">
+            <h3>Get in Touch Now!</h3>
+            <a className="footer-contact-link" href="tel:01169328350">
+              <span className="footer-contact-icon footer-phone-icon" aria-hidden="true">
+                <img src={footerPhoneIcon} alt="" />
+              </span>
+              <span>011-6932-8350</span>
+            </a>
+            <a className="footer-contact-link" href="mailto:support@whistle.in">
+              <span className="footer-contact-icon footer-mail-icon" aria-hidden="true">
+                <img src={footerMailIcon} alt="" />
+              </span>
+              <span>support@whistle.in</span>
+            </a>
           </div>
-          <div>
+          <div className="footer-col footer-social-col">
             <h3>Follow us on</h3>
             <div className="social-icons" aria-label="Social media links">
               <a href="#" aria-label="Instagram">
@@ -566,7 +602,7 @@ function Footer() {
               </a>
             </div>
           </div>
-          <div>
+          <div className="footer-col footer-policy-col">
             <h3>Policies</h3>
             <a href="#">Privacy Policy</a>
             <a href="#">Terms of Service</a>
@@ -574,8 +610,9 @@ function Footer() {
         </div>
       </footer>
       <div className="sticky-cta">
-        <button type="button" className="primary">Book a scan offer now</button>
-        <button type="button">Book a free call</button>
+        <p className="sticky-cta-label">Ready for your perfect smile?</p>
+        <button type="button" className="primary">Book scan at Home</button>
+        <button type="button">Book scan at Clinic</button>
       </div>
     </>
   )
